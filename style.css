@@ -1,0 +1,191 @@
+/* ================= GENERAL ================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #020617, #0f172a);
+  color: white;
+}
+
+/* ================= NAVBAR ================= */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: #1e293b;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #334155;
+}
+
+.navbar .logo {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.nav-links button {
+  margin-left: 8px;
+  padding: 8px 12px;
+  background-color: #2563eb;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+  color: white;
+}
+
+.nav-links button:hover {
+  background-color: #1d4ed8;
+}
+
+/* ================= CONTAINER ================= */
+.container {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 10px;
+}
+
+/* ================= SECTION ================= */
+.section {
+  display: none;
+}
+
+.section.active {
+  display: block;
+}
+
+/* ================= CARD ================= */
+.card {
+  background-color: #1e293b;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+}
+
+.card h2 {
+  margin-bottom: 10px;
+  color: #f1f5f9;
+}
+
+/* ================= FORM ================= */
+label {
+  display: block;
+  margin-top: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border-radius: 10px;
+  border: none;
+  background-color: #334155;
+  color: white;
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+button.full {
+  width: 100%;
+  padding: 12px;
+  margin-top: 15px;
+  background-color: #2563eb;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button.full:hover {
+  background-color: #1d4ed8;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* ================= LIST ================= */
+ul {
+  list-style: none;
+  margin-top: 10px;
+  padding-left: 0;
+}
+
+li {
+  background-color: #334155;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+li button {
+  margin-top: 5px;
+  background-color: #ef4444;
+  color: white;
+  border-radius: 8px;
+  padding: 5px 10px;
+  border: none;
+  cursor: pointer;
+  font-size: 12px;
+  transition: 0.2s;
+}
+
+li button:hover {
+  background-color: #dc2626;
+}
+
+/* ================= SALE INFO ================= */
+#salePackInfo {
+  margin-top: 5px;
+  font-size: 14px;
+  color: #a5b4fc;
+}
+
+/* ================= MEDIA QUERIES ================= */
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .nav-links {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  input, select {
+    padding: 8px;
+    font-size: 14px;
+  }
+
+  button.full {
+    padding: 10px;
+    font-size: 14px;
+  }
+
+  li {
+    font-size: 14px;
+    padding: 10px;
+  }
+}

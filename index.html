@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Qurilish Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial; background:#0f172a; color:white; margin:0; padding:0;}
+.navbar { display:flex; justify-content:space-between; align-items:center; padding:10px; background:#1e293b;}
+.nav button { margin-left:5px; padding:8px 12px; background:#2563eb; color:white; border:none; border-radius:5px; cursor:pointer;}
+.container { max-width:800px; margin:20px auto; padding:10px;}
+.card { background:#1e293b; padding:20px; border-radius:10px; margin-bottom:20px;}
+label { display:block; margin-top:10px;}
+input, select { width:100%; padding:8px; margin-top:5px; border-radius:5px; border:none;}
+button.full { width:100%; padding:12px; margin-top:15px; background:#2563eb; font-weight:bold;}
+ul { list-style:none; padding:0;}
+li { padding:10px; border-bottom:1px solid #334155;}
+.section { display:none;}
+.section.active { display:block;}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">🏗 Qurilish Store</div>
+  <div class="nav-links nav">
+    <button onclick="showSection('products')">Mahsulotlar</button>
+    <button onclick="showSection('sale')">Sotuv</button>
+    <button onclick="showSection('history')">Tarix</button>
+    <button onclick="showSection('addProduct')">Yangi mahsulot</button>
+  </div>
+</nav>
+
+<main class="container">
+
+<!-- PRODUCTS -->
+<section id="products" class="section active">
+  <div class="card">
+    <h2>📦 Mahsulotlar</h2>
+    <label for="filterCategory">Bo‘lim</label>
+    <select id="filterCategory">
+      <option value="all">Barchasi</option>
+      <option value="Santexnika">Santexnika</option>
+      <option value="Elektrika">Elektrika</option>
+      <option value="Qurilish">Qurilish</option>
+      <option value="Boyoq">Bo‘yoq</option>
+      <option value="Boshqa">Boshqa</option>
+    </select>
+
+    <label for="search">Qidirish</label>
+    <input id="search" placeholder="Mahsulot nomi">
+
+    <ul id="productList"></ul>
+  </div>
+</section>
+
+<!-- SALE -->
+<section id="sale" class="section">
+  <div class="card">
+    <h2>🛒 Sotuv qilish</h2>
+
+    <label for="saleCategory">Bo‘lim</label>
+    <select id="saleCategory">
+      <option value="">Bo‘limni tanlang</option>
+      <option value="Santexnika">Santexnika</option>
+      <option value="Elektrika">Elektrika</option>
+      <option value="Qurilish">Qurilish</option>
+      <option value="Boyoq">Bo‘yoq</option>
+      <option value="Boshqa">Boshqa</option>
+    </select>
+
+    <label for="saleProduct">Mahsulot</label>
+    <select id="saleProduct">
+      <option value="">Mahsulotni tanlang</option>
+    </select>
+
+    <label>Bir qadoqdagi miqdor</label>
+    <input id="salePackQty" disabled>
+
+    <label>Qadoq birligi</label>
+    <input id="saleUnit" disabled>
+
+    <label for="saleQty">Qadoqlar soni</label>
+    <input id="saleQty" type="number" min="1">
+
+    <button onclick="addToCart()" class="full">Savatchaga qo‘shish</button>
+  </div>
+
+  <div class="card">
+    <h2>🧾 Savatcha</h2>
+    <ul id="cartList"></ul>
+    <h3>Jami: <span id="total">0</span> so‘m</h3>
+    <button onclick="generatePDF()" class="full">PDF chek</button>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="section">
+  <div class="card">
+    <h2>📊 Sotuv tarixi</h2>
+    <ul id="historyList"></ul>
+  </div>
+</section>
+
+<!-- ADD PRODUCT -->
+<section id="addProduct" class="section">
+  <div class="card">
+    <h2>➕ Yangi mahsulot qo‘shish</h2>
+
+    <label for="newCat">Bo‘lim</label>
+    <select id="newCat">
+      <option value="Santexnika">Santexnika</option>
+      <option value="Elektrika">Elektrika</option>
+      <option value="Qurilish">Qurilish</option>
+      <option value="Boyoq">Bo‘yoq</option>
+      <option value="Boshqa">Boshqa</option>
+    </select>
+
+    <label for="newName">Mahsulot nomi</label>
+    <input id="newName" placeholder="Mahsulot nomi">
+
+    <label for="newPackQty">Bir qadoqdagi miqdor</label>
+    <input id="newPackQty" type="number" min="1" placeholder="Masalan: 50">
+
+    <label for="newUnit">Qadoq birligi</label>
+    <select id="newUnit">
+      <option value="">Tanlang</option>
+      <option value="kg">kg</option>
+      <option value="dona">dona</option>
+      <option value="m">m</option>
+      <option value="m²">m²</option>
+      <option value="m³">m³</option>
+    </select>
+
+    <label for="newQty">Qadoqlar soni</label>
+    <input id="newQty" type="number" min="1" placeholder="Masalan: 10">
+
+    <label for="newPrice">Narxi (so‘m)</label>
+    <input id="newPrice" type="number" min="0">
+
+    <button onclick="addNewProduct()" class="full">Mahsulot qo‘shish</button>
+  </div>
+</section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// --- GLOBAL DATA ---
+let products = [];
+let cart = [];
+let history = [];
+
+// --- ELEMENTS ---
+const productList = document.getElementById("productList");
+const filterCategory = document.getElementById("filterCategory");
+const search = document.getElementById("search");
+const saleCategory = document.getElementById("saleCategory");
+const saleProduct = document.getElementById("saleProduct");
+const salePackQty = document.getElementById("salePackQty");
+const saleUnit = document.getElementById("saleUnit");
+const saleQty = document.getElementById("saleQty");
+const cartList = document.getElementById("cartList");
+const totalEl = document.getElementById("total");
+const historyList = document.getElementById("historyList");
+
+const newCat = document.getElementById("newCat");
+const newName = document.getElementById("newName");
+const newPackQty = document.getElementById("newPackQty");
+const newUnit = document.getElementById("newUnit");
+const newQty = document.getElementById("newQty");
+const newPrice = document.getElementById("newPrice");
+
+// --- LOAD PRODUCTS FROM LOCALSTORAGE ---
+function loadProducts() {
+  const saved = localStorage.getItem("products");
+  if(saved){
+    products = JSON.parse(saved);
+    // to'g'ri default qiymat berish
+    products.forEach(p=>{
+      if(!p.unit) p.unit = "dona";
+      if(!p.cat) p.cat = "Noma’lum";
+      if(!p.packQty) p.packQty = 1;
+    });
+  } else {
+    products = [
+      { id:1, name:"Truba PVC 50mm", cat:"Santexnika", price:18000, qty:100, unit:"m", packQty:1 },
+      { id:2, name:"Sement M400 50kg", cat:"Qurilish", price:85000, qty:100, unit:"kg", packQty:50 },
+      { id:3, name:"Elektr sim 2x1.5", cat:"Elektrika", price:8500, qty:200, unit:"m", packQty:1 },
+      { id:4, name:"Kalit", cat:"Elektrika", price:10000, qty:100, unit:"dona", packQty:1 }
+    ];
+    saveProducts();
+  }
+}
+function saveProducts(){ localStorage.setItem("products", JSON.stringify(products)); }
+
+loadProducts();
+
+// --- NAV ---
+function showSection(id){
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// --- RENDER PRODUCTS ---
+function renderProducts(){
+  productList.innerHTML = "";
+  const cat = filterCategory.value;
+  const q = search.value.toLowerCase();
+  products.filter(p=>(cat==="all"||p.cat===cat) && p.name.toLowerCase().includes(q))
+  .forEach(p=>{
+    productList.innerHTML += `<li>
+      <b>${p.name}</b><br>
+      Bo‘lim: ${p.cat}<br>
+      Narx: ${p.price.toLocaleString()} so‘m / ${p.unit}<br>
+      Bir qadoq: ${p.packQty} ${p.unit}<br>
+      Ombor: ${p.qty} ${p.unit}
+    </li>`;
+  });
+}
+filterCategory.onchange = renderProducts;
+search.oninput = renderProducts;
+renderProducts();
+
+// --- SALE ---
+saleCategory.onchange = ()=>{
+  saleProduct.innerHTML = `<option value="">Mahsulotni tanlang</option>`;
+  products.filter(p=>p.cat===saleCategory.value)
+    .forEach(p=> saleProduct.innerHTML += `<option value="${p.id}">${p.name}</option>`);
+  salePackQty.value = ""; saleUnit.value = ""; saleQty.value = 1;
+};
+saleProduct.onchange = ()=>{
+  const p = products.find(p=>p.id==saleProduct.value);
+  if(p){ salePackQty.value = p.packQty; saleUnit.value = p.unit; saleQty.value=1; }
+  else { salePackQty.value = ""; saleUnit.value=""; saleQty.value=""; }
+};
+
+// --- CART ---
+function addToCart(){
+  const id = +saleProduct.value;
+  const qtyCount = +saleQty.value;
+  const p = products.find(p=>p.id==id);
+  if(!p || qtyCount<=0 || qtyCount*p.packQty>p.qty){ return alert("Xato miqdor"); }
+  cart = cart.filter(c=>c.id!==id);
+  const item = { id:p.id, name:p.name, cat:p.cat, unit:p.unit, packQty:p.packQty, price:p.price, qty:qtyCount*p.packQty, total:qtyCount*p.packQty*p.price, date:new Date() };
+  cart.push(item);
+  p.qty -= item.qty;
+  saveProducts(); updateCart(); renderProducts();
+}
+function updateCart(){
+  cartList.innerHTML=""; let total=0;
+  cart.forEach(c=>{
+    total+=c.total;
+    cartList.innerHTML+=`<li><b>${c.name}</b> (${c.cat})<br>${c.qty} ${c.unit} x ${c.price.toLocaleString()} = <b>${c.total.toLocaleString()} so‘m</b><br>Bir qadoq: ${c.packQty} ${c.unit}<br>Sana: ${c.date.toLocaleDateString()} ${c.date.toLocaleTimeString()}<br><button onclick="removeFromCart(${c.id})">❌ O‘chirish</button></li>`;
+  });
+  totalEl.textContent = total.toLocaleString();
+}
+function removeFromCart(id){
+  const item = cart.find(c=>c.id==id);
+  if(!item) return;
+  const p = products.find(p=>p.id==id);
+  if(p) p.qty += item.qty;
+  cart = cart.filter(c=>c.id!==id);
+  saveProducts(); updateCart(); renderProducts();
+}
+
+// --- PDF & HISTORY ---
+function generatePDF(){
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF();
+  let y=10; const now=new Date();
+  pdf.text("QURILISH STORE CHEK",10,y); y+=8;
+  pdf.text(`Sana: ${now.toLocaleDateString()} ${now.toLocaleTimeString()}`,10,y); y+=10;
+  cart.forEach(c=>{
+    pdf.text(`${c.name} (${c.cat})`,10,y); y+=6;
+    pdf.text(`Miqdor: ${c.qty} ${c.unit} = ${c.total.toLocaleString()} so‘m`,10,y); y+=6;
+    pdf.text(`Bir qadoq: ${c.packQty} ${c.unit}`,10,y); y+=8;
+  });
+  pdf.text(`JAMI: ${totalEl.textContent} so‘m`,10,y+5);
+  pdf.text("Manzil: Samarqand, Miyonqol, Ko‘ksoqol",10,y+15);
+  pdf.text("Tel: +998 94 021 29 80",10,y+22);
+  pdf.save("chek.pdf");
+  history.push(...cart); cart=[]; updateCart(); renderHistory();
+}
+function renderHistory(){
+  historyList.innerHTML="";
+  history.forEach(h=>{
+    historyList.innerHTML+=`<li><b>${h.name}</b> (${h.cat})<br>${h.qty} ${h.unit} x ${h.price.toLocaleString()} = ${h.total.toLocaleString()} so‘m<br>Bir qadoq: ${h.packQty} ${h.unit}<br><small>${h.date.toLocaleDateString()} ${h.date.toLocaleTimeString()}</small><br><button onclick="removeFromHistory(${h.id})">❌ O‘chirish</button></li>`;
+  });
+}
+function removeFromHistory(id){ history = history.filter(h=>h.id!==id); renderHistory(); }
+
+// --- ADD NEW PRODUCT ---
+function addNewProduct(){
+  const name = newName.value.trim(), cat=newCat.value, packQty=+newPackQty.value, unit=newUnit.value, qty=+newQty.value, price=+newPrice.value;
+  if(!name || !unit || packQty<=0 || qty<=0 || price<=0){ return alert("Iltimos barcha maydonlarni to‘ldiring!"); }
+  const id = products.length ? Math.max(...products.map(p=>p.id))+1 : 1;
+  products.push({ id, name, cat, packQty, unit, qty:packQty*qty, price });
+  saveProducts(); alert("Mahsulot qo‘shildi!"); renderProducts();
+  newName.value=""; newPackQty.value=""; newUnit.value=""; newQty.value=""; newPrice.value="";
+  if(saleCategory.value===cat) saleCategory.onchange();
+}
+</script>
+
+</body>
+</html>
